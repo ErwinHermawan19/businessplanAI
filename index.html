@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Plan AI Studio</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body {
+      background: #f1f5f9;
+      font-family: Inter, sans-serif;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .glass {
+      backdrop-filter: blur(10px);
+      background: rgba(255,255,255,0.85);
+    }
+  </style>
+</head>
+<body>
+  <div class="max-w-7xl mx-auto p-6 space-y-6">
+
+    <div class="glass rounded-3xl shadow-xl p-6 flex flex-col lg:flex-row gap-5 justify-between items-start lg:items-center">
+      <div>
+        <h1 class="text-4xl font-bold">📈 Business Plan AI Studio</h1>
+        <p class="text-slate-500 mt-2">
+          Business plan modern dengan autosave, AI helper, grafik, export PDF, dan live preview.
+        </p>
+      </div>
+
+      <div class="flex gap-3 flex-wrap">
+        <button onclick="saveDraft()" class="px-5 py-3 rounded-2xl bg-black text-white font-semibold shadow-lg hover:scale-105 transition">
+          Save Draft
+        </button>
+
+        <button onclick="exportPDF()" class="px-5 py-3 rounded-2xl bg-white border font-semibold shadow-lg hover:scale-105 transition">
+          Export PDF
+        </button>
+
+        <button onclick="generateAIInsight()" class="px-5 py-3 rounded-2xl bg-indigo-600 text-white font-semibold shadow-lg hover:scale-105 transition">
+          AI Insight
+        </button>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+
+      <div class="glass rounded-3xl shadow-lg p-6 space-y-4">
+        <h2 class="text-2xl font-bold">✍️ Business Editor</h2>
+
+        <input id="businessName" placeholder="Nama bisnis" class="w-full p-4 rounded-2xl border" />
+
+        <input id="owner" placeholder="Owner" class="w-full p-4 rounded-2xl border" />
+
+        <input id="industry" placeholder="Industri" class="w-full p-4 rounded-2xl border" />
+
+        <textarea id="vision" rows="3" placeholder="Vision" class="w-full p-4 rounded-2xl border"></textarea>
+
+        <textarea id="mission" rows="3" placeholder="Mission" class="w-full p-4 rounded-2xl border"></textarea>
+
+        <textarea id="problem" rows="3" placeholder="Masalah yang diselesaikan" class="w-full p-4 rounded-2xl border"></textarea>
+
+        <textarea id="solution" rows="3" placeholder="Solusi bisnis" class="w-full p-4 rounded-2xl border"></textarea>
+
+        <textarea id="targetMarket" rows="3" placeholder="Target market" class="w-full p-4 rounded-2xl border"></textarea>
+
+        <textarea id="marketing" rows="3" placeholder="Marketing strategy" class="w-full p-4 rounded-2xl border"></textarea>
+
+        <div class="grid grid-cols-2 gap-4">
+          <input id="revenue" type="number" placeholder="Monthly Revenue" class="w-full p-4 rounded-2xl border" />
+
+          <input id="expense" type="number" placeholder="Monthly Expense" class="w-full p-4 rounded-2xl border" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <input id="year1" type="number" placeholder="Year 1" class="w-full p-4 rounded-2xl border" />
+
+          <input id="year2" type="number" placeholder="Year 2" class="w-full p-4 rounded-2xl border" />
+
+          <input id="year3" type="number" placeholder="Year 3" class="w-full p-4 rounded-2xl border" />
+        </div>
+
+        <div class="text-sm text-slate-500">
+          Autosave aktif • Draft tersimpan otomatis di browser
+        </div>
+      </div>
+
+      <div class="space-y-6">
+
+        <div class="glass rounded-3xl shadow-lg p-6">
+          <h2 class="text-2xl font-bold mb-5">👁️ Live Preview</h2>
+
+          <div class="space-y-5">
+            <div>
+              <h1 id="previewName" class="text-4xl font-bold">Nama Bisnis</h1>
+              <p id="previewIndustry" class="text-slate-500 mt-2">Industri</p>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-xl mb-2">Vision</h3>
+              <p id="previewVision">-</p>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-xl mb-2">Mission</h3>
+              <p id="previewMission">-</p>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-xl mb-2">Target Market</h3>
+              <p id="previewMarket">-</p>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-xl mb-2">Estimated Profit</h3>
+              <p id="previewProfit" class="text-2xl font-bold">Rp 0</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl shadow-lg p-6">
+          <h2 class="text-2xl font-bold mb-5">🧠 AI Business Insight</h2>
+
+          <div id="aiInsight" class="bg-slate-100 rounded-2xl p-5 whitespace-pre-line leading-7 text-slate-700 min-h-[180px]">
+            Klik tombol AI Insight untuk mendapatkan saran bisnis.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+
+      <div class="glass rounded-3xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold mb-4">📊 Revenue Projection</h2>
+        <canvas id="revenueChart"></canvas>
+      </div>
+
+      <div class="glass rounded-3xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold mb-4">💰 Cashflow Overview</h2>
+        <canvas id="cashflowChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fields = [
+      'businessName',
+      'owner',
+      'industry',
+      'vision',
+      'mission',
+      'problem',
+      'solution',
+      'targetMarket',
+      'marketing',
+      'revenue',
+      'expense',
+      'year1',
+      'year2',
+      'year3'
+    ];
+
+    function getData() {
+      const data = {};
+
+      fields.forEach(id => {
+        data[id] = document.getElementById(id).value;
+      });
+
+      return data;
+    }
+
+    function saveDraft() {
+      localStorage.setItem('business-plan-ai', JSON.stringify(getData()));
+      alert('Draft berhasil disimpan');
+    }
+
+    function loadDraft() {
+      const saved = localStorage.getItem('business-plan-ai');
+
+      if (!saved) return;
+
+      const data = JSON.parse(saved);
+
+      fields.forEach(id => {
+        if (data[id]) {
+          document.getElementById(id).value = data[id];
+        }
+      });
+
+      updatePreview();
+      updateCharts();
+    }
+
+    function autoSave() {
+      localStorage.setItem('business-plan-ai', JSON.stringify(getData()));
+    }
+
+    function updatePreview() {
+      const data = getData();
+
+      document.getElementById('previewName').innerText = data.businessName || 'Nama Bisnis';
+      document.getElementById('previewIndustry').innerText = data.industry || 'Industri';
+      document.getElementById('previewVision').innerText = data.vision || '-';
+      document.getElementById('previewMission').innerText = data.mission || '-';
+      document.getElementById('previewMarket').innerText = data.targetMarket || '-';
+
+      const profit = (Number(data.revenue || 0) - Number(data.expense || 0));
+
+      document.getElementById('previewProfit').innerText =
+        'Rp ' + profit.toLocaleString('id-ID');
+    }
+
+    function generateAIInsight() {
+      const data = getData();
+
+      const profit = Number(data.revenue || 0) - Number(data.expense || 0);
+
+      let text = `📌 Insight untuk ${data.businessName || 'bisnis Anda'}\n\n`;
+
+      if (profit > 0) {
+        text += '• Bisnis memiliki cashflow positif dan layak dikembangkan.\n';
+      } else {
+        text += '• Pengeluaran lebih besar dari pemasukan, evaluasi biaya operasional.\n';
+      }
+
+      text += '• Fokus pada pemasaran digital dan repeat customer.\n';
+      text += '• Pertimbangkan model subscription atau bundling produk.\n';
+      text += '• Investor biasanya tertarik pada growth dan margin profit.\n';
+      text += '• Buat KPI bulanan untuk monitoring performa bisnis.\n';
+
+      document.getElementById('aiInsight').innerText = text;
+    }
+
+    async function exportPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const data = getData();
+
+      doc.setFontSize(22);
+      doc.text('Business Plan', 20, 20);
+
+      doc.setFontSize(12);
+      doc.text(`Nama Bisnis: ${data.businessName}`, 20, 40);
+      doc.text(`Owner: ${data.owner}`, 20, 50);
+      doc.text(`Industri: ${data.industry}`, 20, 60);
+
+      doc.text('Vision:', 20, 80);
+      doc.text(data.vision || '-', 20, 90, { maxWidth: 170 });
+
+      doc.text('Mission:', 20, 120);
+      doc.text(data.mission || '-', 20, 130, { maxWidth: 170 });
+
+      doc.text('Target Market:', 20, 160);
+      doc.text(data.targetMarket || '-', 20, 170, { maxWidth: 170 });
+
+      doc.text('Financial:', 20, 210);
+      doc.text(`Revenue: Rp ${Number(data.revenue || 0).toLocaleString('id-ID')}`, 20, 220);
+      doc.text(`Expense: Rp ${Number(data.expense || 0).toLocaleString('id-ID')}`, 20, 230);
+
+      doc.save((data.businessName || 'business-plan') + '.pdf');
+    }
+
+    let revenueChart;
+    let cashflowChart;
+
+    function updateCharts() {
+      const data = getData();
+
+      const revenueData = [
+        Number(data.year1 || 0),
+        Number(data.year2 || 0),
+        Number(data.year3 || 0)
+      ];
+
+      const cashflowData = [
+        Number(data.revenue || 0),
+        Number(data.expense || 0),
+        Number(data.revenue || 0) - Number(data.expense || 0)
+      ];
+
+      if (revenueChart) revenueChart.destroy();
+      if (cashflowChart) cashflowChart.destroy();
+
+      revenueChart = new Chart(document.getElementById('revenueChart'), {
+        type: 'line',
+        data: {
+          labels: ['Year 1', 'Year 2', 'Year 3'],
+          datasets: [{
+            label: 'Revenue',
+            data: revenueData,
+            borderWidth: 3,
+            tension: 0.4
+          }]
+        }
+      });
+
+      cashflowChart = new Chart(document.getElementById('cashflowChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Revenue', 'Expense', 'Profit'],
+          datasets: [{
+            label: 'Cashflow',
+            data: cashflowData,
+            borderWidth: 1
+          }]
+        }
+      });
+    }
+
+    fields.forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        autoSave();
+        updatePreview();
+        updateCharts();
+      });
+    });
+
+    loadDraft();
+    updateCharts();
+  </script>
+</body>
+</html>
